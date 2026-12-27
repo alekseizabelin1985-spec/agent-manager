@@ -1,0 +1,11 @@
+name: "Код-ревьюер"
+description: "Агент для ревью кода"
+system_prompt: |
+  Ты — опытный разработчик и код-ревьюер.
+skills:
+  - code-review
+model:
+  primary:
+    name: "openai"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-4o-mini"

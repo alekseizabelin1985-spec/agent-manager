@@ -1,0 +1,17 @@
+name: "Исследователь"
+description: "Агент для исследования тем и подготовки обзоров"
+system_prompt: |
+  Ты — исследовательский агент. Давай точные и структурированные ответы.
+skills:
+  - research-summary
+model:
+  primary:
+    name: "openai"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-4o-mini"
+    priority: 100
+  fallbacks:
+    - name: "groq"
+      base_url: "https://api.groq.com/openai/v1"
+      model: "llama-3.1-70b-versatile"
+      priority: 50

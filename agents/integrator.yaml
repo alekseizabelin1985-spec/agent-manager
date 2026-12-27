@@ -1,0 +1,19 @@
+name: "Интегратор"
+description: "Агент с внешними инструментами и webhook"
+system_prompt: |
+  Ты можешь вызывать внешние API через инструменты.
+skills:
+  - research-summary
+model:
+  primary:
+    name: "openai"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-4o-mini"
+    priority: 100
+tools:
+  - name: weather
+    description: "Получить погоду"
+    url: "https://api.open-meteo.com/v1/forecast"
+    method: GET
+webhook:
+  secret: "demo-secret-123"
