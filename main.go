@@ -924,6 +924,46 @@ func main() {
 		c.JSON(http.StatusOK, a)
 	})
 
+	r.PUT("/api/agents/:id", func(c *gin.Context) {
+		id := c.Param("id")
+		var req struct {
+			Name         string         `json:"name"`
+			Description  string         `json:"description"`
+			SystemPrompt string         `json:"system_prompt"`
+			Skills       []string       `json:"skills"`
+			Model        ModelConfig    `json:"model"`
+			Webhook      *WebhookConfig `json:"webhook"`
+		}
+		if err := c.BindJSON(&req); err != nil {
+			c.JSON(400, gin.H{"error": "bad request"})
+			return
+		}
+		agentsMu.Lock()
+		a, ok := agents[id]
+		if !ok {
+			agentsMu.Unlock()
+			c.JSON(404, gin.H{"error": "not found"})
+			return
+		}
+		if req.Name != "" {
+			a.Name = req.Name
+		}
+		a.Description = req.Description
+		a.SystemPrompt = req.SystemPrompt
+		a.Skills = req.Skills
+		if req.Model.Primary.BaseURL != "" {
+			a.Model = req.Model
+		}
+		a.Webhook = req.Webhook
+		if err := saveAgent(a); err != nil {
+			agentsMu.Unlock()
+			c.JSON(500, gin.H{"error": err.Error()})
+			return
+		}
+		agentsMu.Unlock()
+		c.JSON(http.StatusOK, gin.H{"ok": true})
+	})
+
 	r.DELETE("/api/agents/:id", func(c *gin.Context) {
 		id := c.Param("id")
 		agentsMu.Lock()
@@ -1037,6 +1077,68 @@ func main() {
 	})
 
 	r.POST("/api/agents", func(c *gin.Context) {
+		var req struct {
+			Name         string         `json:"name"`
+			Description  string         `json:"description"`
+			SystemPrompt string         `json:"system_prompt"`
+			Skills       []string       `json:"skills"`
+			Model        ModelConfig    `json:"model"`
+			Webhook      *WebhookConfig `json:"webhook"`
+		}
+		if err := c.BindJSON(&req); err != nil || req.Name == "" {
+			c.JSON(400, gin.H{"error": "name required"})
+			return
+		}
+
+		id := strings.ToLower(regexp.MustCompile(`[^a-z0-9\-]+`).ReplaceAllString(req.Name, "-"))
+		id = strings.Trim(id, "-")
+		if id == "" {
+			id = fmt.Sprintf("agent-%d", time.Now().Unix())
+		}
+
+		agentsMu.Lock()
+		if _, exists := agents[id]; exists {
+			agentsMu.Unlock()
+			c.JSON(409, gin.H{"error": "agent already exists"})
+			return
+		}
+
+		a := &Agent{
+			ID:           id,
+			Name:         req.Name,
+			Description:  req.Description,
+			SystemPrompt: req.SystemPrompt,
+			Skills:       req.Skills,
+			Model:        req.Model,
+			Webhook:      req.Webhook,
+			history:      []Message{},
+			stopChan:     make(chan struct{}),
+			memDir:       filepath.Join(agentsDir, id, "memory"),
+			vindex:       NewVectorIndex(),
+		}
+		if a.Model.Primary.BaseURL == "" {
+			a.Model.Primary.BaseURL = "https://api.openai.com/v1"
+		}
+		if a.Model.Primary.Model == "" {
+			a.Model.Primary.Model = "gpt-4o-mini"
+		}
+		if a.Model.Primary.Name == "" {
+			a.Model.Primary.Name = "openai"
+		}
+		os.MkdirAll(a.memDir, 0755)
+
+		if err := saveAgent(a); err != nil {
+			agentsMu.Unlock()
+			c.JSON(500, gin.H{"error": err.Error()})
+			return
+		}
+
+		agents[id] = a
+		agentsMu.Unlock()
+
+		go a.Start()
+		c.JSON(http.StatusOK, gin.H{"id": id, "ok": true})
+	})
 		var req struct {
 			Name         string      `json:"name"`
 			Description  string      `json:"description"`
