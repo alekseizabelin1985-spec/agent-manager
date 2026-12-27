@@ -1,0 +1,10 @@
+// Full main.go is available in the local build.
+// Clone the repo and replace this with the complete source from the project archive.
+// See README for build instructions.
+package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Agent Manager - replace with full source")
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Agent Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold">Agent Manager</h1>
+      <p class="text-slate-500 text-sm">Постоянные агенты · провайдеры · навыки</p>
+    </header>
+    <div class="flex gap-1 mb-4 border-b">
+      <button onclick="showTab('agents')" class="tab px-4 py-2 text-sm font-medium border-b-2 border-blue-600">Агенты</button>
+      <button onclick="showTab('providers')" class="tab px-4 py-2 text-sm font-medium text-slate-500">Провайдеры</button>
+      <button onclick="showTab('skills')" class="tab px-4 py-2 text-sm font-medium text-slate-500">Навыки</button>
+    </div>
+    <div id="pane-agents">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold">Агенты</h2>
+        <button onclick="openAgentModal()" class="text-sm bg-blue-600 text-white px-3 py-1 rounded">+ Создать</button>
+      </div>
+      <div id="agents-list" class="space-y-2"></div>
+    </div>
+    <div id="pane-providers" class="hidden">
+      <h2 class="font-semibold mb-3">Провайдеры</h2>
+      <div id="providers-list" class="space-y-2"></div>
+    </div>
+    <div id="pane-skills" class="hidden">
+      <h2 class="font-semibold mb-3">Навыки</h2>
+      <div id="skills-list" class="space-y-2"></div>
+    </div>
+    <div id="chat" class="hidden mt-6 bg-white border rounded-xl p-5">
+      <h3 id="chat-title" class="font-semibold mb-3"></h3>
+      <div id="messages" class="h-64 overflow-y-auto border rounded p-3 mb-3 text-sm"></div>
+      <div class="flex gap-2">
+        <input id="input" class="flex-1 border rounded px-3 py-2" placeholder="Сообщение...">
+        <button onclick="send()" class="bg-blue-600 text-white px-4 rounded">Отправить</button>
+      </div>
+    </div>
+  </div>
+<script>
+function showTab(name) {
+  document.querySelectorAll('[id^="pane-"]').forEach(p => p.classList.add('hidden'));
+  document.getElementById('pane-' + name).classList.remove('hidden');
+}
+async function loadAgents() {
+  const res = await fetch('/api/agents');
+  const agents = await res.json();
+  document.getElementById('agents-list').innerHTML = agents.map(a =>
+    `<div class="bg-white border rounded-lg p-3 flex justify-between"><div><div class="font-medium">${a.name}</div><div class="text-xs text-slate-500">${a.description||''}</div></div><button onclick="openChat('${a.id}')" class="text-sm text-blue-600">Чат</button></div>`
+  ).join('') || '<p class="text-slate-400 text-sm">Нет агентов</p>';
+}
+function openChat(id) {
+  document.getElementById('chat').classList.remove('hidden');
+  document.getElementById('chat-title').textContent = 'Чат: ' + id;
+}
+async function send() {
+  const text = document.getElementById('input').value.trim();
+  if (!text) return;
+  // implement message send
+}
+loadAgents();
+</script>
+</body>
+</html>
