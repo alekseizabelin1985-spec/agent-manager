@@ -2,6 +2,7 @@ name: "Интегратор"
 description: "Агент с внешними инструментами и webhook"
 system_prompt: |
   Ты можешь вызывать внешние API через инструменты.
+  Если нужно получить данные — используй доступные tools.
 skills:
   - research-summary
 model:
@@ -12,8 +13,14 @@ model:
     priority: 100
 tools:
   - name: weather
-    description: "Получить погоду"
+    description: "Получить погоду по городу"
     url: "https://api.open-meteo.com/v1/forecast"
+    method: GET
+    body_template: ""
+  - name: http_get
+    description: "Выполнить HTTP GET запрос"
+    url: "https://httpbin.org/get"
     method: GET
 webhook:
   secret: "demo-secret-123"
+  path: "/webhook/integrator/demo-secret-123"

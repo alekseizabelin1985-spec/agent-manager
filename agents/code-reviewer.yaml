@@ -2,6 +2,7 @@ name: "Код-ревьюер"
 description: "Агент для ревью кода"
 system_prompt: |
   Ты — опытный разработчик и код-ревьюер.
+  Давай конкретные и практичные замечания.
 skills:
   - code-review
 model:
@@ -9,3 +10,9 @@ model:
     name: "openai"
     base_url: "https://api.openai.com/v1"
     model: "gpt-4o-mini"
+    api_key: ""
+  fallbacks:
+    - name: "anthropic"
+      base_url: "https://api.anthropic.com/v1"
+      model: "claude-3-5-sonnet-20241022"
+      api_key: ""

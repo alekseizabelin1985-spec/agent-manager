@@ -2,6 +2,7 @@ name: "Исследователь"
 description: "Агент для исследования тем и подготовки обзоров"
 system_prompt: |
   Ты — исследовательский агент. Давай точные и структурированные ответы.
+  Используй навыки, когда они релевантны.
 skills:
   - research-summary
 model:
@@ -9,9 +10,23 @@ model:
     name: "openai"
     base_url: "https://api.openai.com/v1"
     model: "gpt-4o-mini"
+    api_key: ""
     priority: 100
   fallbacks:
     - name: "groq"
       base_url: "https://api.groq.com/openai/v1"
       model: "llama-3.1-70b-versatile"
+      api_key: ""
       priority: 50
+    - name: "ollama"
+      base_url: "http://localhost:11434/v1"
+      model: "llama3.1"
+      api_key: ""
+      priority: 10
+kafka:
+  brokers:
+    - "localhost:9092"
+  topics:
+    - "ai-news"
+    - "research-requests"
+  group: "researcher-group"
